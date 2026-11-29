@@ -7,7 +7,7 @@ public interface Game {
 
     Piece getWinner();
 
-    void endGame();
+    GameState getGameState();
 
-
+    BoardViewOnly getBoardView();
 }

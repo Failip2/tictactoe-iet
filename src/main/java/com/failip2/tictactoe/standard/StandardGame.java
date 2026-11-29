@@ -60,8 +60,13 @@ public class StandardGame implements Game {
     }
 
     @Override
-    public void endGame() {
+    public GameState getGameState() {
+        return state;
+    }
 
+    @Override
+    public BoardViewOnly getBoardView() {
+        return board;
     }
 
     private Piece findWinnerAfterMove() {

@@ -39,7 +39,17 @@ public class StandardMatch implements Match {
     }
 
     @Override
+    public Piece getPieceInTurn() {
+        return game.getPieceInTurn();
+    }
+
+    @Override
     public GameState getGameState() {
-        return null;
+        return game.getGameState();
+    }
+
+    @Override
+    public BoardViewOnly getBoardView() {
+        return game.getBoardView();
     }
 }
