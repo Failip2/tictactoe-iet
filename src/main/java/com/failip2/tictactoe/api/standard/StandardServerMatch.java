@@ -52,7 +52,11 @@ public class StandardServerMatch implements ServerMatch {
 
     @Override
     public Status playMove(int x, int y, String playerToken) {
-        return null;
+        if (getLobbyStatus() == LobbyStatus.MATCH_HAS_NOT_STARTED) { throw new ApiException(409, "WAITING FOR PLAYER", "Game has not started yet."); }
+        if (!(playerTokenMap.containsKey(playerToken))) { throw new ApiException(401, "UNAUTHORIZED", "You are not part of this game."); }
+        if (!(playerTokenMap.get(playerToken)== match.getPlayerInTurn())) { throw new ApiException(409, "NOT_YOUR_TURN", "It is not your turn."); }
+
+        return match.playMove(x, y);
     }
 
     @Override
