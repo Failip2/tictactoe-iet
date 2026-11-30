@@ -74,6 +74,11 @@ public class StandardServerMatch implements ServerMatch {
         return new ArrayList<>(playerTokenMap.values());
     }
 
+    @Override
+    public Player getPlayer(String playerToken) {
+        return playerTokenMap.get(playerToken);
+    }
+
     private String generatePlayerToken() {
         return UUID.randomUUID().toString();
     }

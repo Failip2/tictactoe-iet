@@ -7,6 +7,7 @@ export interface MatchStateResponse {
     gameState: GameState,
     board: (Piece | null)[][],
     currentTurn: Piece | null,
+    winner: Piece | null,
     players: PlayerResponse[]
 }
 
@@ -17,17 +18,23 @@ export interface CreateMatchRequest {
 export interface CreateMatchResponse {
     inviteCode: string,
     playerToken: string,
+    piece: Piece,
     match: MatchStateResponse
 }
 
 export interface JoinMatchResponse {
     playerToken: string,
+    piece: Piece,
     match: MatchStateResponse
 }
 
 export interface JoinMatchRequest {
     inviteCode: string,
-    playerToken: string
+    playerName: string
+}
+
+export interface GetMatchRequest {
+    inviteCode: string
 }
 
 export interface PlayMoveResponse {
@@ -46,5 +53,6 @@ export interface PlayerResponse {
 
 export interface Session {
     inviteCode: string,
-    playerToken: string
+    playerToken: string,
+    piece: Piece
 }

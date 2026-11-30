@@ -3,6 +3,15 @@ This is a tic-tac-toe project, focused on clean code, design choices and deploym
 The motivation of this project is for a technical interview project.
 
 ## How to run
+I have made a Dockerfile, to ensure that you can run this locally. The steps are as follows
+
+1. Ensure you have Docker Desktop running
+2. Ensure you have an internet connection for first build
+3. Ensure port 8080 is free (or change in compose.yaml, accordingly)
+3. In the root folder (`tictactoe-iet/`) run:
+```bash
+docker compose up --build
+```
 
 ## API
 This project exposes a REST API, that is as follows. For Match data and Errors, they follow the conventions described below the endpoints.
@@ -23,6 +32,7 @@ Attempts to create a new match, for the given Player. The player who creates the
 {
     "inviteCode": "S4KLP6",
     "playerToken": "8hig9aw6-",
+    "piece": "X",
     "match": { ...match state as described below... }    
 }
 ````
@@ -45,6 +55,7 @@ Attempts to join a match at invite code **{code}**. If successful, becomes Playe
 ````json
 {
     "playerToken": "5fc2ko9a-",
+    "piece": "O",
     "match": { ...match state as described below... }    
 }
 ````
@@ -146,5 +157,5 @@ Errors are always sent in this format
 ````
 ---
 ## Live updates
-This project uses STOMP for a pub/sub architecture, to get live updates on when a move is made, to solve the issue of constantly polling.\
+This project uses STOMP for a pub/sub architecture, to get live updates on when a move is made, and when the second player joins, to solve the issue of constantly polling.\
 From research, this seems to be the industry standard for like a websocket and pub/sub arch, and is why STOMP is chosen.

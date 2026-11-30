@@ -28,4 +28,6 @@ public interface ServerMatch {
     LobbyStatus getLobbyStatus();
 
     List<Player> getPlayers();
+
+    Player getPlayer(String playerToken);
 }

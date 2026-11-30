@@ -1,29 +1,34 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import {useState} from 'react'
 import './App.css'
-import { MainMenu } from "./MainMenu.tsx";
+import {MainMenu} from "./MainMenu.tsx";
 import type {Session} from "./types.ts";
-import {Lobby} from "./Lobby.tsx";
-import {saveSession} from "./SessionStoreLogic.ts";
+import {clearSession, loadSession, saveSession} from "./SessionStoreLogic.ts";
+import {MatchPollDecider} from "./MatchPollDecider.tsx";
 
-type Screen = "menu" | "lobby" | "game"
+type Screen = "menu" | "matchRoom"
 
 function App() {
     const [screen, setScreen] = useState<Screen>('menu')
 
     function handleNewGame(session: Session) {
-        setScreen("lobby")
+        clearSession()
+        setScreen("matchRoom")
         saveSession(session)
     }
 
-    if (screen === "menu") {
-        return <MainMenu playerName={"Bruh"} onCreated={handleNewGame}/>
+    function handleLeave() {
+        clearSession()
+        setScreen("menu")
     }
 
-    if (screen === "lobby") {
-        return <Lobby/>
+    if (screen === "menu") {
+        return <MainMenu onCreated={handleNewGame}/>
+    }
+
+    if (screen === "matchRoom") {
+        const session: Session | null = loadSession()
+        if (session === null) return <h1>Session error: session not found in browser</h1>
+        return <MatchPollDecider session={session} onLeave={handleLeave}/>
     }
 
     return <h1>not implemented rest</h1>

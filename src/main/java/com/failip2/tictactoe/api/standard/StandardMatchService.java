@@ -11,6 +11,7 @@ import com.failip2.tictactoe.api.utility.LobbyStatus;
 import com.failip2.tictactoe.framework.*;
 import com.failip2.tictactoe.standard.StandardBoard;
 import com.failip2.tictactoe.utility.GameConstants;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -27,6 +28,11 @@ public class StandardMatchService implements MatchService {
     // Map from invite codes to ServerMatch
     private final Map<String, ServerMatch> matches = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
+    private final SimpMessagingTemplate messagingTemplate;
+
+    public StandardMatchService(SimpMessagingTemplate messagingTemplate) {
+        this.messagingTemplate = messagingTemplate;
+    }
 
     @Override
     public CreateMatchResponse createMatch(String playerName) {
@@ -36,8 +42,9 @@ public class StandardMatchService implements MatchService {
 
         // join the player, who created the game
         String playerToken = serverMatch.join(playerName);
+        String piece = serverMatch.getPlayer(playerToken).getPiece().name();
 
-        return new CreateMatchResponse(serverMatch.getInviteCode(), playerToken, getState(serverMatch));
+        return new CreateMatchResponse(serverMatch.getInviteCode(), playerToken, piece, getState(serverMatch));
     }
 
     @Override
@@ -45,9 +52,15 @@ public class StandardMatchService implements MatchService {
         if(!(validatePlayerName(playerName))) { throw new ApiException(400, "INVALID_PLAYER_NAME", "The player name is invalid."); }
 
         ServerMatch serverMatch = findMatch(code);
-
         String playerToken = serverMatch.join(playerName);
-        return new JoinMatchResponse(playerToken, getState(serverMatch));
+        String piece = serverMatch.getPlayer(playerToken).getPiece().name();
+
+        MatchStateResponse state = getState(serverMatch);
+
+        // here we want to STOMP switch insta, so we broadcast
+        broadcast(serverMatch, state);
+
+        return new JoinMatchResponse(playerToken, piece, state);
     }
 
     @Override
@@ -66,7 +79,12 @@ public class StandardMatchService implements MatchService {
 
         throwIfRejected(result);
 
-        return getState(serverMatch);
+        MatchStateResponse state= getState(serverMatch);
+
+        // this is the only other place we need live updates, so broadcast it
+        broadcast(serverMatch, state);
+
+        return state;
     }
 
     private ServerMatch findMatch(String code) {
@@ -181,5 +199,10 @@ public class StandardMatchService implements MatchService {
         return playerName != null
                 && !playerName.isBlank()
                 && playerName.length() <= GameConstants.PLAYER_NAME_MAX_LENGTH;
+    }
+
+    private void broadcast(ServerMatch serverMatch, MatchStateResponse state) {
+        // Publish the change to the STOMP endpoint, for instant updates.
+        messagingTemplate.convertAndSend("/topic/matches/" + serverMatch.getInviteCode(), state);
     }
 }
