@@ -17,7 +17,6 @@ function CreateMatchButton({ playerName, onCreated }: CreateSessionProps) {
         const data: CreateMatchResponse = await createMatch({
             playerName: playerName
         })
-        console.log('response', data)
 
         onCreated({
             inviteCode: data.inviteCode,
