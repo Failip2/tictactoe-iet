@@ -6,6 +6,7 @@ import com.failip2.tictactoe.framework.MatchViewOnly;
 import com.failip2.tictactoe.framework.Player;
 import com.failip2.tictactoe.framework.Status;
 
+import java.time.Instant;
 import java.util.List;
 
 /** This interface is a Match wrapper, that only exposes the methods required for clients to play.
@@ -30,4 +31,6 @@ public interface ServerMatch {
     List<Player> getPlayers();
 
     Player getPlayer(String playerToken);
+
+    Instant getLastActivity();
 }

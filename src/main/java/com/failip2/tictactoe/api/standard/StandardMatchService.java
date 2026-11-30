@@ -12,9 +12,12 @@ import com.failip2.tictactoe.framework.*;
 import com.failip2.tictactoe.standard.StandardBoard;
 import com.failip2.tictactoe.utility.GameConstants;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +27,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class StandardMatchService implements MatchService {
     private static final String CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 6;
+
+    private static final Duration MATCH_TIMEOUT = Duration.ofMinutes(15);
 
     // Map from invite codes to ServerMatch
     private final Map<String, ServerMatch> matches = new ConcurrentHashMap<>();
@@ -204,5 +209,14 @@ public class StandardMatchService implements MatchService {
     private void broadcast(ServerMatch serverMatch, MatchStateResponse state) {
         // Publish the change to the STOMP endpoint, for instant updates.
         messagingTemplate.convertAndSend("/topic/matches/" + serverMatch.getInviteCode(), state);
+    }
+
+    // Every 10 minutes, remove matches that have had no activity for MATCH_TIMEOUT.
+    @Scheduled(fixedRate = 10 * 60 * 1000)
+    public void removeInactiveMatches() {
+        // cutoff = the oldest allowed game right now
+        Instant cutoff = Instant.now().minus(MATCH_TIMEOUT);
+        // for each game, remove iff they are older than oldest allowed game
+        matches.values().removeIf(match -> match.getLastActivity().isBefore(cutoff));
     }
 }

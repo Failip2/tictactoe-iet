@@ -8,12 +8,15 @@ import com.failip2.tictactoe.framework.*;
 import com.failip2.tictactoe.standard.StandardMatch;
 import com.failip2.tictactoe.utility.GameConstants;
 
+import java.time.Instant;
 import java.util.*;
 
 public class StandardServerMatch implements ServerMatch {
     private String inviteCode;
     private SequencedMap<String, Player> playerTokenMap;
     private LobbyStatus status;
+
+    private Instant lastActivity = Instant.now();
 
     // is null before players join !!
     private Match match;
@@ -34,7 +37,8 @@ public class StandardServerMatch implements ServerMatch {
 
     @Override
     public String join(String playerName) throws ApiException {
-        // There might be race-conditions here.
+        // Given that someone is actively trying to join, there is activity, so touch
+        touch();
 
         // is lobby full?
         if (!(playerTokenMap.size() < GameConstants.GAME_MAX_PLAYERS)) {
@@ -52,6 +56,9 @@ public class StandardServerMatch implements ServerMatch {
 
     @Override
     public Status playMove(int x, int y, String playerToken) {
+        // Given that someone is actively trying to play a move, there is activity, so touch
+        touch();
+
         if (getLobbyStatus() == LobbyStatus.MATCH_HAS_NOT_STARTED) { throw new ApiException(409, "WAITING FOR PLAYER", "Game has not started yet."); }
         if (!(playerTokenMap.containsKey(playerToken))) { throw new ApiException(401, "UNAUTHORIZED", "You are not part of this game."); }
         if (!(playerTokenMap.get(playerToken)== match.getPlayerInTurn())) { throw new ApiException(409, "NOT_YOUR_TURN", "It is not your turn."); }
@@ -79,6 +86,11 @@ public class StandardServerMatch implements ServerMatch {
         return playerTokenMap.get(playerToken);
     }
 
+    @Override
+    public Instant getLastActivity() {
+        return lastActivity;
+    }
+
     private String generatePlayerToken() {
         return UUID.randomUUID().toString();
     }
@@ -91,5 +103,10 @@ public class StandardServerMatch implements ServerMatch {
             match = new StandardMatch(player1, player2);
             status = LobbyStatus.MATCH_HAS_STARTED;
         }
+    }
+
+    // there has been activity, so update
+    private void touch() {
+        lastActivity = Instant.now();
     }
 }
