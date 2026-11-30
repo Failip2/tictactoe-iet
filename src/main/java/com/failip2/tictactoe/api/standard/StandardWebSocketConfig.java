@@ -12,7 +12,12 @@ public class StandardWebSocketConfig implements WebSocketMessageBrokerConfigurer
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws");
+        registry.addEndpoint("/ws")
+                .setAllowedOrigins(
+                        "http://localhost:*",
+                        // Explictly allow my domain, to fix STOMP not working on deployment
+                        "https://tictactoe.odden.website"
+                );
     }
 
     @Override
