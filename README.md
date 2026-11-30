@@ -2,6 +2,11 @@
 This is a tic-tac-toe project, focused on clean code, design choices and deployment using a client-server architecture.
 The motivation of this project is for a technical interview project.
 
+## Play on the Web
+To play on the web, I have deployed the project on an Ubuntu VPS. It is live at
+
+https://tictactoe.odden.website/
+
 ## How to run
 I have made a Dockerfile, to ensure that you can run this locally. The steps are as follows
 
